@@ -79,7 +79,7 @@ if [ "${NATIVE_GUEST_SHIMS:-NO}" = YES ] || [ "${NATIVE_GUEST_SHIMS:-NO}" = GENE
         xcrun --sdk macosx clang -target arm64-apple-macos14.0 -isysroot "$MACSDK" \
           -fobjc-arc -Wno-deprecated-declarations -framework Foundation -framework Security \
           "$ROOT/tools/export_system_anchors.m" -o "$ROOT/build/export_system_anchors"
-        "$ROOT/build/export_system_anchors" "$OUT/CompatibilityRootCertificates.plist"
+        "$ROOT/build/export_system_anchors" "$OUT/CompatibilityRootCertificates.plist" "$ROOT/homelab"
     fi
     for exe in "${EXES[@]}"; do
         RESOURCES="$(dirname "$(dirname "$exe")")/Resources"

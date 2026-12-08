@@ -1,0 +1,32 @@
+# Homelab private-server build of the unsigned External-JIT ipa.
+# Retargets WoW Forever to our server: CA trust (platform/homelab) + portal DNS
+# redirect (runtime/HomelabPortalDNS.m). NOTE: the region key-swap is NOT in this
+# build yet (needs on-device logs); expect login to stop at the key check.
+name: Homelab IPA
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  ipa:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Select newest Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)" || true
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios || true
+      - name: Tools
+        run: brew install xcodegen luajit
+      - name: Build unsigned ipa
+        run: wolkaraforever/tools/package_ipa.sh wolkaraforever-homelab-unsigned.ipa
+      - name: Upload ipa
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wolkaraforever-homelab-unsigned
+          path: |
+            wolkaraforever-homelab-unsigned.ipa
+            logs/
+          if-no-files-found: warn
